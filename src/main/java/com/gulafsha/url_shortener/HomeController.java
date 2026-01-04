@@ -25,7 +25,7 @@ public class HomeController {
 
     @GetMapping("dynamicRender")
     public String renderPageDynamically(Model model){
-        List<ShortUrl> shortUrls = shortUrlRepository.findAll(Sort.by(Sort.Direction.DESC, "createdAt"));
+        List<ShortUrl> shortUrls = shortUrlRepository.findByIsPrivateIsFalseOrderByCreatedAtDesc();
         model.addAttribute("title", "URL Shortener from Controller");
         model.addAttribute("shortUrls", shortUrls);
         model.addAttribute("baseUrl", "http://localhost:8080/");

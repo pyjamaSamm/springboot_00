@@ -59,4 +59,9 @@ public class ShortUrl {
     {
         return expiresAt;
     }
+
+    public Boolean getIsPrivate()
+    {
+        return isPrivate;
+    }
 }

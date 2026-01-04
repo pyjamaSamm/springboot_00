@@ -3,5 +3,14 @@ package com.gulafsha.url_shortener.domain.repositories;
 import com.gulafsha.url_shortener.domain.entities.ShortUrl;
 import org.springframework.data.jpa.repository.JpaRepository;
 
+import java.util.List;
+
 public interface ShortUrlRepository extends JpaRepository<ShortUrl, Long> {
+    List<ShortUrl> findByIsPrivateIsFalseOrderByCreatedAtDesc(); //method name should be coherent to the variables used in the entity, only then it will work automatically without query
+    /*
+        alternate way to achieve the same as findByIsPrivateIsFalseOrderByCreatedAtDesc:
+
+        @Query("select su from ShortUrl su where su.isPrivate = false order by su.createdAt desc")
+        List<ShortUrl> findPublicShortUrls();
+     */
 }
