@@ -39,4 +39,24 @@ public class ShortUrl {
     {
         this.id = id;
     }
+
+    public String getShortKey()
+    {
+        return shortKey;
+    }
+
+    public String getOriginalUrl()
+    {
+        return originalUrl;
+    }
+
+    public LocalDateTime getCreatedAt()
+    {
+        return createdAt;
+    }
+
+    public LocalDateTime getExpiresAt()
+    {
+        return expiresAt;
+    }
 }
