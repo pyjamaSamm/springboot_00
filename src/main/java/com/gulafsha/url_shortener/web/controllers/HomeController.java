@@ -2,9 +2,15 @@ package com.gulafsha.url_shortener.web.controllers;
 
 import com.gulafsha.url_shortener.domain.models.ShortUrlDto;
 import com.gulafsha.url_shortener.domain.services.ShortUrlService;
+import com.gulafsha.url_shortener.web.dtos.CreateShortUrlForm;
+import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.List;
 
@@ -27,7 +33,29 @@ public class HomeController {
         model.addAttribute("title", "URL Shortener from Controller");
         model.addAttribute("shortUrls", shortUrls);
         model.addAttribute("baseUrl", "http://localhost:8080/");
+        model.addAttribute("createShortUrlForm", new CreateShortUrlForm(""));
         return "dynamicThyme";
+    }
+
+    // @Valid to perform validation when form is submitted based on the annotations defined in CreateShortUrlForm dto
+    // binding result attribute should come right after the form dto - ORDER MATTERS!
+    @PostMapping("/short-urls")
+    public String createShortUrl(@ModelAttribute("createShortUrlForm")  @Valid CreateShortUrlForm form,
+                                 BindingResult bindingResult, RedirectAttributes redirectAttributes,
+                                 Model model)
+    {
+        if(bindingResult.hasErrors())
+        {
+            List<ShortUrlDto> shortUrls = shortUrlService.findAllPublicShortUrls();
+            model.addAttribute("title", "URL Shortener from Controller");
+            model.addAttribute("shortUrls", shortUrls);
+            model.addAttribute("baseUrl", "http://localhost:8080/");
+            // re-render the same page
+            return "dynamicThyme";
+        }
+
+        redirectAttributes.addFlashAttribute("successMessage", "Short URL created successfully");
+        return "redirect:/dynamicRender";
     }
 
     @GetMapping("layout")
