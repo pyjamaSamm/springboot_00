@@ -50,6 +50,11 @@ public class ShortUrl {
         return originalUrl;
     }
 
+    public User getCreatedBy()
+    {
+        return createdBy;
+    }
+
     public LocalDateTime getCreatedAt()
     {
         return createdAt;
