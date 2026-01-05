@@ -69,4 +69,9 @@ public class ShortUrl {
     {
         return isPrivate;
     }
+
+    public Long getClickCount()
+    {
+        return clickCount;
+    }
 }

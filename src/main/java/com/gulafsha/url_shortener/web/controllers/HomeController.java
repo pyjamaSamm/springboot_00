@@ -1,6 +1,6 @@
 package com.gulafsha.url_shortener.web.controllers;
 
-import com.gulafsha.url_shortener.domain.entities.ShortUrl;
+import com.gulafsha.url_shortener.domain.models.ShortUrlDto;
 import com.gulafsha.url_shortener.domain.services.ShortUrlService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -23,7 +23,7 @@ public class HomeController {
 
     @GetMapping("dynamicRender")
     public String renderPageDynamically(Model model){
-        List<ShortUrl> shortUrls = shortUrlService.findAllPublicShortUrls();
+        List<ShortUrlDto> shortUrls = shortUrlService.findAllPublicShortUrls();
         model.addAttribute("title", "URL Shortener from Controller");
         model.addAttribute("shortUrls", shortUrls);
         model.addAttribute("baseUrl", "http://localhost:8080/");
