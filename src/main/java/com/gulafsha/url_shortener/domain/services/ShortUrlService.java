@@ -1,15 +1,23 @@
 package com.gulafsha.url_shortener.domain.services;
 
+import com.gulafsha.url_shortener.domain.entities.ShortUrl;
+import com.gulafsha.url_shortener.domain.models.CreateShortUrlCmd;
 import com.gulafsha.url_shortener.domain.models.ShortUrlDto;
 import com.gulafsha.url_shortener.domain.repositories.ShortUrlRepository;
 import org.springframework.stereotype.Service;
 
+import java.security.SecureRandom;
+import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 @Service
 public class ShortUrlService {
     private final ShortUrlRepository shortUrlRepository;
     private final EntityMapper entityMapper;
+    private static final String CHARACTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz1234567890";
+    private static final int SHORT_KEY_LENGTH = 6;
+    private static final SecureRandom RANDOM = new SecureRandom();
 
     public ShortUrlService(ShortUrlRepository shortUrlRepository, EntityMapper entityMapper){
 
@@ -21,5 +29,36 @@ public class ShortUrlService {
     {
         return shortUrlRepository.findAllPublicShortUrls()
                 .stream().map(entityMapper::toShortUrlDto).toList();
+    }
+
+    public ShortUrlDto createShortUrl(CreateShortUrlCmd cmd)
+    {
+        String shortkey = generateUniqueKey();
+        ShortUrl shortUrl = new ShortUrl();
+        shortUrl.setOriginalUrl(cmd.originalUrl());
+        shortUrl.setShortKey(shortkey);
+        shortUrl.setCreatedBy(null);
+        shortUrl.setIsPrivate(false);
+        shortUrl.setExpiresAt(LocalDateTime.now().plus(30, ChronoUnit.DAYS));
+        shortUrl.setCreatedAt(LocalDateTime.now());
+        shortUrl.setClickCount(0L);
+        shortUrlRepository.save(shortUrl);
+        return entityMapper.toShortUrlDto(shortUrl);
+    }
+
+    public String generateUniqueKey(){
+        String shortKey;
+        do{
+            shortKey = generateRandomSixDigitString();
+        }while(shortUrlRepository.existsByShortKey(shortKey));
+        return shortKey;
+    }
+
+    private static String generateRandomSixDigitString(){
+        StringBuilder sb = new StringBuilder(SHORT_KEY_LENGTH);
+        for (int i=0;i<SHORT_KEY_LENGTH;i++){
+            sb.append(CHARACTERS.charAt(RANDOM.nextInt(CHARACTERS.length())));
+        }
+        return sb.toString();
     }
 }

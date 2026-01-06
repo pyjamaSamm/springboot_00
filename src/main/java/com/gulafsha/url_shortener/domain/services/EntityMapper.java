@@ -11,7 +11,7 @@ public class EntityMapper {
     public ShortUrlDto toShortUrlDto(ShortUrl shortUrl)
     {
         UserDto userDto = null;
-        if(shortUrl.getCreatedAt() != null)
+        if(shortUrl.getCreatedBy() != null)
         {
             userDto = toUserDto(shortUrl.getCreatedBy());
         }

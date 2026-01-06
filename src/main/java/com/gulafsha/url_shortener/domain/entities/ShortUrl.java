@@ -45,9 +45,18 @@ public class ShortUrl {
         return shortKey;
     }
 
+    public void setShortKey(String shortKey)
+    {
+        this.shortKey = shortKey;
+    }
+
     public String getOriginalUrl()
     {
         return originalUrl;
+    }
+
+    public void setOriginalUrl(String originalUrl){
+        this.originalUrl = originalUrl;
     }
 
     public User getCreatedBy()
@@ -55,9 +64,18 @@ public class ShortUrl {
         return createdBy;
     }
 
+    public void setCreatedBy(User createdBy){
+        this.createdBy = createdBy;
+    }
+
     public LocalDateTime getCreatedAt()
     {
         return createdAt;
+    }
+
+    public void setCreatedAt(LocalDateTime createdAt)
+    {
+        this.createdAt = createdAt;
     }
 
     public LocalDateTime getExpiresAt()
@@ -65,13 +83,25 @@ public class ShortUrl {
         return expiresAt;
     }
 
+    public void setExpiresAt(LocalDateTime expiresAt){
+        this.expiresAt = expiresAt;
+    }
+
     public Boolean getIsPrivate()
     {
         return isPrivate;
     }
 
+    public void setIsPrivate(Boolean isPrivate){
+        this.isPrivate = isPrivate;
+    }
+
     public Long getClickCount()
     {
         return clickCount;
+    }
+
+    public void setClickCount(Long clickCount){
+        this.clickCount = clickCount;
     }
 }

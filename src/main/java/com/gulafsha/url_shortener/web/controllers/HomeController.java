@@ -1,5 +1,6 @@
 package com.gulafsha.url_shortener.web.controllers;
 
+import com.gulafsha.url_shortener.domain.models.CreateShortUrlCmd;
 import com.gulafsha.url_shortener.domain.models.ShortUrlDto;
 import com.gulafsha.url_shortener.domain.services.ShortUrlService;
 import com.gulafsha.url_shortener.web.dtos.CreateShortUrlForm;
@@ -54,7 +55,14 @@ public class HomeController {
             return "dynamicThyme";
         }
 
-        redirectAttributes.addFlashAttribute("successMessage", "Short URL created successfully");
+        try{
+            CreateShortUrlCmd cmd = new CreateShortUrlCmd(form.originalUrl());
+            var shortUrlDto = shortUrlService.createShortUrl(cmd);
+            redirectAttributes.addFlashAttribute("successMessage", "Short URL created successfully: " +
+                    "http://localhost:8080/s/" + shortUrlDto.shortKey());
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Failed to create Short URL");
+        }
         return "redirect:/dynamicRender";
     }
 
