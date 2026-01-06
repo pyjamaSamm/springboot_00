@@ -1,5 +1,6 @@
 package com.gulafsha.url_shortener.domain.services;
 
+import com.gulafsha.url_shortener.ApplicationProperties;
 import com.gulafsha.url_shortener.domain.entities.ShortUrl;
 import com.gulafsha.url_shortener.domain.models.CreateShortUrlCmd;
 import com.gulafsha.url_shortener.domain.models.ShortUrlDto;
@@ -18,11 +19,14 @@ public class ShortUrlService {
     private static final String CHARACTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz1234567890";
     private static final int SHORT_KEY_LENGTH = 6;
     private static final SecureRandom RANDOM = new SecureRandom();
+    private final ApplicationProperties properties;
 
-    public ShortUrlService(ShortUrlRepository shortUrlRepository, EntityMapper entityMapper){
+    public ShortUrlService(ShortUrlRepository shortUrlRepository, EntityMapper entityMapper,
+                           ApplicationProperties properties){
 
         this.shortUrlRepository = shortUrlRepository;
         this.entityMapper = entityMapper;
+        this.properties = properties;
     }
 
     public List<ShortUrlDto> findAllPublicShortUrls()
@@ -34,12 +38,13 @@ public class ShortUrlService {
     public ShortUrlDto createShortUrl(CreateShortUrlCmd cmd)
     {
         String shortkey = generateUniqueKey();
+
         ShortUrl shortUrl = new ShortUrl();
         shortUrl.setOriginalUrl(cmd.originalUrl());
         shortUrl.setShortKey(shortkey);
         shortUrl.setCreatedBy(null);
         shortUrl.setIsPrivate(false);
-        shortUrl.setExpiresAt(LocalDateTime.now().plus(30, ChronoUnit.DAYS));
+        shortUrl.setExpiresAt(LocalDateTime.now().plus(properties.defaultExpiryInDays(), ChronoUnit.DAYS));
         shortUrl.setCreatedAt(LocalDateTime.now());
         shortUrl.setClickCount(0L);
         shortUrlRepository.save(shortUrl);
