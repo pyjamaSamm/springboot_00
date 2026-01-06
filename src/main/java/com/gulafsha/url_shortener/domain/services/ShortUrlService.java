@@ -9,7 +9,6 @@ import org.springframework.stereotype.Service;
 
 import java.security.SecureRandom;
 import java.time.LocalDateTime;
-import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 @Service
@@ -37,14 +36,23 @@ public class ShortUrlService {
 
     public ShortUrlDto createShortUrl(CreateShortUrlCmd cmd)
     {
-        String shortkey = generateUniqueKey();
+        if(properties.validateOriginalUrl())
+        {
+            boolean urlExists = UrlValidator.urlExists(cmd.originalUrl());
+            if (!urlExists)
+            {
+                throw new RuntimeException("Invalid URL: "+ cmd.originalUrl());
+            }
+        }
+
+        String shortKey = generateUniqueKey();
 
         ShortUrl shortUrl = new ShortUrl();
         shortUrl.setOriginalUrl(cmd.originalUrl());
-        shortUrl.setShortKey(shortkey);
+        shortUrl.setShortKey(shortKey);
         shortUrl.setCreatedBy(null);
         shortUrl.setIsPrivate(false);
-        shortUrl.setExpiresAt(LocalDateTime.now().plus(properties.defaultExpiryInDays(), ChronoUnit.DAYS));
+        shortUrl.setExpiresAt(LocalDateTime.now().plusDays(properties.defaultExpiryInDays()));
         shortUrl.setCreatedAt(LocalDateTime.now());
         shortUrl.setClickCount(0L);
         shortUrlRepository.save(shortUrl);
