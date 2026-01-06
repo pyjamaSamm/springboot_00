@@ -15,4 +15,10 @@ public class GlobalExceptionHandler {
         log.error("Short url NOT FOUND: {}", ex.getMessage());
         return "error/404";
     }
+
+    @ExceptionHandler(Exception.class)
+    String handleException(Exception ex){
+        log.error("Unhandled exception: {}", ex.getMessage(), ex);
+        return "error/500";
+    }
 }
