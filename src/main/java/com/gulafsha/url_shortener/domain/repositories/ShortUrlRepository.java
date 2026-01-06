@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface ShortUrlRepository extends JpaRepository<ShortUrl, Long> {
     List<ShortUrl> findByIsPrivateIsFalseOrderByCreatedAtDesc(); //method name should be coherent to the variables used in the entity, only then it will work automatically without query
@@ -22,4 +23,6 @@ public interface ShortUrlRepository extends JpaRepository<ShortUrl, Long> {
     List<ShortUrl> findAllPublicShortUrls();
 
     boolean existsByShortKey(String shortKey);
+
+    Optional<ShortUrl> findByShortKey(String shortKey);
 }

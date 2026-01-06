@@ -1,6 +1,7 @@
 package com.gulafsha.url_shortener.web.controllers;
 
 import com.gulafsha.url_shortener.ApplicationProperties;
+import com.gulafsha.url_shortener.domain.exceptions.ShortUrlNotFoundException;
 import com.gulafsha.url_shortener.domain.models.CreateShortUrlCmd;
 import com.gulafsha.url_shortener.domain.models.ShortUrlDto;
 import com.gulafsha.url_shortener.domain.services.ShortUrlService;
@@ -11,10 +12,12 @@ import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.List;
+import java.util.Optional;
 
 @Controller
 public class HomeController {
@@ -68,6 +71,17 @@ public class HomeController {
             redirectAttributes.addFlashAttribute("errorMessage", "Failed to create Short URL");
         }
         return "redirect:/dynamicRender";
+    }
+
+    @GetMapping("/s/{shortKey}")
+    String redirectToOriginalUrl(@PathVariable String shortKey)
+    {
+        Optional<ShortUrlDto> shortUrlDtoOptional = shortUrlService.accessShortUrl(shortKey);
+        if(shortUrlDtoOptional.isEmpty()){
+            throw new ShortUrlNotFoundException("Invalid short key: "+shortKey);
+        }
+        ShortUrlDto shortUrlDto = shortUrlDtoOptional.get();
+        return "redirect:"+shortUrlDto.originalUrl();
     }
 
     @GetMapping("layout")
