@@ -31,12 +31,27 @@
                                 th:if="${#fields.hasErrors('originalUrl')}"
                                 th:errors="*{originalUrl}"></div>
                     </div>
+
+                    <div class="mb-3" sec:authorize="isAuthenticated()">
+                        <label for="expirationDays" class="form-label">Expiration (days)</label>
+                        <input type="number" class="form-control" id="expirationDays"
+                            th:field="*{expirationInDays}" min="1" max="365">
+                        <div class="form-text">leave empty to never expire</div>
+                    </div>
+
+                    <div class="mb-3 form-check" sec:authorize="isAuthenticated()">
+                        <label for="isPrivate" class="form-check-label">Private (only you can access)</label>
+                        <input type="checkbox" class="form-check-input" id="isPrivate"
+                               th:field="*{isPrivate}">
+                    </div>
+
                     <button type="submit" class="btn btn-primary">Shorten URL</button>
                 </form>
             </div>
         </div>
         <br>
 
+        <h3>Public URLs</h3>
         <div class="alert alert-info"
             th:if="${shortUrls.isEmpty()}">
             No public URLs have been created yet.
@@ -70,6 +85,44 @@
                 </tbody>
             </table>
         </div>
+
+        <div sec:authorize="isAuthenticated">
+            <h3>Private URLs</h3>
+            <div class="alert alert-info"
+                 th:if="${privateShortUrls.isEmpty()}">
+                No private URLs have been created yet.
+            </div>
+            <div th:unless="${privateShortUrls.isEmpty()}" class="table-responsive">
+                <table class="table table-striped table-hover">
+                    <thead>
+                    <tr>
+                        <th>Short URL</th>
+                        <th>Original URL</th>
+                        <th>Created By</th>
+                        <th>Created</th>
+                        <th>Expires</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="url: ${privateShortUrls}">
+                        <td>
+                            <a th:href="@{/s/{key}(key=${url.shortKey})}" th:text="${baseUrl + 's/' + url.shortKey}" target="_blank"></a>
+                        </td>
+                        <td>
+                            <a th:href="${url.originalUrl}" th:text="${#strings.abbreviate(url.originalUrl, 50)}" target="_blank"></a>
+                        </td>
+                        <td th:text="${url.createdBy != null ? url.createdBy.name : 'Guest'}"></td>
+                        <td th:text="${#temporals.format(url.createdAt, 'yyyy-MM-dd HH:mm')}"></td>
+                        <td th:text="${url.expiresAt != null
+                        ? #temporals.format(url.expiresAt, 'yyyy-MM-dd HH:mm')
+                        : 'Never'}">
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
     </div>
 </body>
 </html>

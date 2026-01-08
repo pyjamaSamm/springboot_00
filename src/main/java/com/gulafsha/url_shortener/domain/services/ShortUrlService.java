@@ -2,15 +2,20 @@ package com.gulafsha.url_shortener.domain.services;
 
 import com.gulafsha.url_shortener.ApplicationProperties;
 import com.gulafsha.url_shortener.domain.entities.ShortUrl;
+import com.gulafsha.url_shortener.domain.entities.User;
 import com.gulafsha.url_shortener.domain.models.CreateShortUrlCmd;
 import com.gulafsha.url_shortener.domain.models.ShortUrlDto;
 import com.gulafsha.url_shortener.domain.repositories.ShortUrlRepository;
+import com.gulafsha.url_shortener.domain.repositories.UserRepository;
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 
 import java.security.SecureRandom;
 import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 @Service
@@ -22,13 +27,15 @@ public class ShortUrlService {
     private static final int SHORT_KEY_LENGTH = 6;
     private static final SecureRandom RANDOM = new SecureRandom();
     private final ApplicationProperties properties;
+    private final UserRepository userRepository;
 
     public ShortUrlService(ShortUrlRepository shortUrlRepository, EntityMapper entityMapper,
-                           ApplicationProperties properties){
+                           ApplicationProperties properties, UserRepository userRepository){
 
         this.shortUrlRepository = shortUrlRepository;
         this.entityMapper = entityMapper;
         this.properties = properties;
+        this.userRepository = userRepository;
     }
 
     public List<ShortUrlDto> findAllPublicShortUrls()
@@ -53,9 +60,16 @@ public class ShortUrlService {
         ShortUrl shortUrl = new ShortUrl();
         shortUrl.setOriginalUrl(cmd.originalUrl());
         shortUrl.setShortKey(shortKey);
-        shortUrl.setCreatedBy(null);
-        shortUrl.setIsPrivate(false);
-        shortUrl.setExpiresAt(LocalDateTime.now().plusDays(properties.defaultExpiryInDays()));
+
+        if(cmd.userId() == null) {
+            shortUrl.setCreatedBy(null);
+            shortUrl.setIsPrivate(false);
+            shortUrl.setExpiresAt(LocalDateTime.now().plusDays(properties.defaultExpiryInDays()));
+        }else{
+            shortUrl.setCreatedBy(userRepository.findById(cmd.userId()).orElseThrow());
+            shortUrl.setIsPrivate(cmd.isPrivate() != null && cmd.isPrivate());
+            shortUrl.setExpiresAt(cmd.expirationInDays() != null ? LocalDateTime.now().plus(cmd.expirationInDays(), ChronoUnit.DAYS) : null);
+        }
         shortUrl.setCreatedAt(LocalDateTime.now());
         shortUrl.setClickCount(0L);
         shortUrlRepository.save(shortUrl);
@@ -78,7 +92,7 @@ public class ShortUrlService {
         return sb.toString();
     }
 
-    public Optional<ShortUrlDto> accessShortUrl(String shortKey) {
+    public Optional<ShortUrlDto> accessShortUrl(String shortKey, Long userId) {
         Optional<ShortUrl> shortUrlOptional = shortUrlRepository.findByShortKey(shortKey);
 
         if(shortUrlOptional.isEmpty()){
@@ -88,8 +102,22 @@ public class ShortUrlService {
         if(shortUrl.getExpiresAt() != null && shortUrl.getExpiresAt().isBefore(LocalDateTime.now())){
             return Optional.empty();
         }
+
+        if(shortUrl.getIsPrivate() != null && shortUrl.getCreatedBy() != null &&
+                !Objects.equals(shortUrl.getCreatedBy().getId(), userId))
+        {
+            return Optional.empty();
+        }
         shortUrl.setClickCount(shortUrl.getClickCount()+1);
         shortUrlRepository.save(shortUrl);
         return shortUrlOptional.map(entityMapper::toShortUrlDto);
+    }
+
+    public List<ShortUrlDto> findAllPrivateShortUrlsForUser(User currentUser) {
+        if (currentUser == null){
+            return new ArrayList<>();
+        }
+        return shortUrlRepository.findByCreatedByIdAndIsPrivateTrue(currentUser.getId())
+                .stream().map(entityMapper::toShortUrlDto).toList();
     }
 }
