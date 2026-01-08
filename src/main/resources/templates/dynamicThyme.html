@@ -2,6 +2,7 @@
 <html lang="en"
       xmlns:th="http://www.thymeleaf.org"
       xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
       layout:decorate="~{layout}"
 >
 <head>
@@ -10,6 +11,7 @@
 </head>
 <body>
     <div layout:fragment="child-content">
+        <h1 sec:authorize="isAuthenticated()">YO Yo <span th:text="${username}"></span></h1>
         <!--the title attribute is set in HomeController for this html-->
         <h2 th:text="${title}"></h2>
 

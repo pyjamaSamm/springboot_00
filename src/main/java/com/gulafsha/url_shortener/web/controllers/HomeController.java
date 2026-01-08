@@ -1,6 +1,7 @@
 package com.gulafsha.url_shortener.web.controllers;
 
 import com.gulafsha.url_shortener.ApplicationProperties;
+import com.gulafsha.url_shortener.domain.entities.User;
 import com.gulafsha.url_shortener.domain.exceptions.ShortUrlNotFoundException;
 import com.gulafsha.url_shortener.domain.models.CreateShortUrlCmd;
 import com.gulafsha.url_shortener.domain.models.ShortUrlDto;
@@ -23,11 +24,14 @@ import java.util.Optional;
 public class HomeController {
     private final ShortUrlService shortUrlService;
     private final ApplicationProperties properties;
+    private final SecurityUtils securityUtils;
 
-    public HomeController(ShortUrlService shortUrlService, ApplicationProperties properties)
+    public HomeController(ShortUrlService shortUrlService,
+                          ApplicationProperties properties, SecurityUtils securityUtils)
     {
         this.shortUrlService = shortUrlService;
         this.properties = properties;
+        this.securityUtils = securityUtils;
     }
 
     @GetMapping("/")
@@ -37,11 +41,19 @@ public class HomeController {
 
     @GetMapping("dynamicRender")
     public String renderPageDynamically(Model model){
+        User currentUser = securityUtils.getCurrentUser();
+        String currentUsername = "";
+
+        if(currentUser != null){
+            currentUsername = currentUser.getName();
+        }
+
         List<ShortUrlDto> shortUrls = shortUrlService.findAllPublicShortUrls();
         model.addAttribute("title", "URL Shortener from Controller");
         model.addAttribute("shortUrls", shortUrls);
         model.addAttribute("baseUrl", properties.baseUrl());
         model.addAttribute("createShortUrlForm", new CreateShortUrlForm(""));
+        model.addAttribute("username", currentUsername);
         return "dynamicThyme";
     }
 
