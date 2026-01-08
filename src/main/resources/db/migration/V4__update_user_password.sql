@@ -1,0 +1,2 @@
+update users set password='$2a$10$I355P2wKe5cX9X75Xr.6Me5Shq8E9SCH4.t1pSyHkP1EZ.yiFNywi' where email='user1@gmail.com';
+update users set password='$2a$10$7mROKXnZdIAB.FslOVNeG.UiWR.Z25kXd0UVTMnllLW8k83oAPZOu' where email='admin@gmail.com';

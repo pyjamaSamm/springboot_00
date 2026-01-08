@@ -13,7 +13,7 @@
 <body>
     <nav class="navbar navbar-expand-md navbar-dark bg-dark fixed-top">
         <div class="container">
-            <a class="navbar-brand" th:href="@{/}">URL Shortener</a>
+            <a class="navbar-brand" th:href="@{/dynamicRender}">URL Shortener</a>
             <button
                     class="navbar-toggler" type="button"
                     data-bs-toggle="collapse" data-bs-target="#navbarNav"
@@ -23,18 +23,18 @@
             <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav me-auto">
                     <li class="nav-item" sec:authorize="isAuthenticated()">
-                        <a class="nav-link" href="#">My URLS</a>
+                        <a class="nav-link" href="#" th:href="@{/my-urls}">My URLS</a>
                     </li>
                     <li class="nav-item" sec:authorize="hasRole('ADMIN')">
-                        <a class="nav-link" href="#">Admin Dashboard</a>
+                        <a class="nav-link" th:href="@{/admin/dashboard}">Admin Dashboard</a>
                     </li>
                 </ul>
                 <ul class="navbar-nav">
                     <li class="nav-item" sec:authorize="isAnonymous()">
-                        <a class="nav-link" href="#">Login</a>
+                        <a class="nav-link" th:href="@{/login}">Login</a>
                     </li>
                     <li class="nav-item" sec:authorize="isAnonymous()">
-                        <a class="nav-link" href="#">Register</a>
+                        <a class="nav-link" th:href="@{/register}">Register</a>
                     </li>
                     <li class="nav-item" sec:authorize="isAuthenticated()">
                         <form th:action="@{/logout}" method="post">
