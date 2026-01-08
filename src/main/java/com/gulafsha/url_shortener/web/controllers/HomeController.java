@@ -4,6 +4,7 @@ import com.gulafsha.url_shortener.ApplicationProperties;
 import com.gulafsha.url_shortener.domain.entities.User;
 import com.gulafsha.url_shortener.domain.exceptions.ShortUrlNotFoundException;
 import com.gulafsha.url_shortener.domain.models.CreateShortUrlCmd;
+import com.gulafsha.url_shortener.domain.models.PagedResult;
 import com.gulafsha.url_shortener.domain.models.ShortUrlDto;
 import com.gulafsha.url_shortener.domain.services.ShortUrlService;
 import com.gulafsha.url_shortener.web.dtos.CreateShortUrlForm;
@@ -11,10 +12,7 @@ import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.List;
@@ -39,8 +37,11 @@ public class HomeController {
         return "index.html";
     }
 
+    // for request parameter, in the browser type: "http://localhost:8080/dynamicRender?page=2"
     @GetMapping("dynamicRender")
-    public String renderPageDynamically(Model model){
+    public String renderPageDynamically(
+            @RequestParam(defaultValue = "1")Integer page,
+            Model model){
         User currentUser = securityUtils.getCurrentUser();
         String currentUsername = "";
 
@@ -48,7 +49,7 @@ public class HomeController {
             currentUsername = currentUser.getName();
         }
 
-        List<ShortUrlDto> shortUrls = shortUrlService.findAllPublicShortUrls();
+        PagedResult<ShortUrlDto> shortUrls = shortUrlService.findAllPublicShortUrls(page, properties.pageSize());
         List<ShortUrlDto> privateShortUrls = shortUrlService.findAllPrivateShortUrlsForUser(currentUser);
 
         model.addAttribute("title", "URL Shortener from Controller");
@@ -69,7 +70,8 @@ public class HomeController {
     {
         if(bindingResult.hasErrors())
         {
-            List<ShortUrlDto> shortUrls = shortUrlService.findAllPublicShortUrls();
+            // page no hard coded as 1 here so that if there is any error, it shows from first page
+            PagedResult<ShortUrlDto> shortUrls = shortUrlService.findAllPublicShortUrls(1, properties.pageSize());
             model.addAttribute("title", "URL Shortener from Controller");
             model.addAttribute("shortUrls", shortUrls);
             model.addAttribute("baseUrl", properties.baseUrl());

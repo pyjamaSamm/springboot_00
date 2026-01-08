@@ -25,7 +25,8 @@ public class WebSecurityConfig {
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers(
                                 "/error", "/webjars/**", "/css/**", "/js/**", "/images/**",
-                                "/", "/dynamicRender", "/short-urls", "/s/**", "/register", "/login"
+                                "/", "/dynamicRender", "/short-urls", "/s/**", "/register", "/login",
+                                "/dynamicRender/**"
                         ).permitAll()
                         .requestMatchers("/my-urls").authenticated()
                         .requestMatchers("/admin/**").hasRole("ADMIN")

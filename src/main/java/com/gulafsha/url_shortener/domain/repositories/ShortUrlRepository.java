@@ -1,6 +1,8 @@
 package com.gulafsha.url_shortener.domain.repositories;
 
 import com.gulafsha.url_shortener.domain.entities.ShortUrl;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -19,9 +21,9 @@ public interface ShortUrlRepository extends JpaRepository<ShortUrl, Long> {
      */
 
     // to avoid n+1 select problem of lazy loading - using EntityGraph
-    @Query("select su from ShortUrl su where su.isPrivate = false order by su.createdAt desc")
+    @Query("select su from ShortUrl su where su.isPrivate = false")
     @EntityGraph(attributePaths = {"createdBy"})
-    List<ShortUrl> findAllPublicShortUrls();
+    Page<ShortUrl> findAllPublicShortUrls(Pageable pageable);
 
     boolean existsByShortKey(String shortKey);
 

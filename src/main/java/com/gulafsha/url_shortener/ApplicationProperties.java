@@ -20,6 +20,9 @@ public record ApplicationProperties(
         int defaultExpiryInDays,
 
         @DefaultValue("true")
-        boolean validateOriginalUrl
+        boolean validateOriginalUrl,
+
+        @DefaultValue("5")
+        int pageSize
 ) {
 }

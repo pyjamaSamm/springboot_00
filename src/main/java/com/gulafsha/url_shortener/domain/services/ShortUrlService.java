@@ -4,10 +4,15 @@ import com.gulafsha.url_shortener.ApplicationProperties;
 import com.gulafsha.url_shortener.domain.entities.ShortUrl;
 import com.gulafsha.url_shortener.domain.entities.User;
 import com.gulafsha.url_shortener.domain.models.CreateShortUrlCmd;
+import com.gulafsha.url_shortener.domain.models.PagedResult;
 import com.gulafsha.url_shortener.domain.models.ShortUrlDto;
 import com.gulafsha.url_shortener.domain.repositories.ShortUrlRepository;
 import com.gulafsha.url_shortener.domain.repositories.UserRepository;
 import jakarta.transaction.Transactional;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.security.SecureRandom;
@@ -38,10 +43,16 @@ public class ShortUrlService {
         this.userRepository = userRepository;
     }
 
-    public List<ShortUrlDto> findAllPublicShortUrls()
+    public PagedResult<ShortUrlDto> findAllPublicShortUrls(int pageNo, int pageSize)
     {
-        return shortUrlRepository.findAllPublicShortUrls()
-                .stream().map(entityMapper::toShortUrlDto).toList();
+        // since page no starts with 0 in pagination
+        pageNo = pageNo > 1 ? pageNo - 1 : 0;
+
+        Pageable pageable = PageRequest.of(pageNo, pageSize, Sort.by(Sort.Direction.DESC, "createdAt"));
+
+        Page<ShortUrlDto> shortUrlDtoPage = shortUrlRepository.findAllPublicShortUrls(pageable)
+                .map(entityMapper::toShortUrlDto);
+        return PagedResult.from(shortUrlDtoPage);
     }
 
     public ShortUrlDto createShortUrl(CreateShortUrlCmd cmd)
