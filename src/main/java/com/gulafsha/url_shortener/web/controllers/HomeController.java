@@ -52,15 +52,11 @@ public class HomeController {
             currentUsername = currentUser.getName();
         }
 
-        PagedResult<ShortUrlDto> shortUrls = shortUrlService.findAllPublicShortUrls(page, properties.pageSize());
         List<ShortUrlDto> privateShortUrls = shortUrlService.findAllPrivateShortUrlsForUser(currentUser);
-
-        model.addAttribute("title", "URL Shortener from Controller");
-        model.addAttribute("shortUrls", shortUrls);
-        model.addAttribute("baseUrl", properties.baseUrl());
-        model.addAttribute("createShortUrlForm", new CreateShortUrlForm("", false,null));
         model.addAttribute("username", currentUsername);
         model.addAttribute("privateShortUrls", privateShortUrls);
+        model.addAttribute("createShortUrlForm", new CreateShortUrlForm("", false,null));
+        addShortUrlsDataToModel(model, page);
         return "dynamicThyme";
     }
 
@@ -74,10 +70,7 @@ public class HomeController {
         if(bindingResult.hasErrors())
         {
             // page no hard coded as 1 here so that if there is any error, it shows from first page
-            PagedResult<ShortUrlDto> shortUrls = shortUrlService.findAllPublicShortUrls(1, properties.pageSize());
-            model.addAttribute("title", "URL Shortener from Controller");
-            model.addAttribute("shortUrls", shortUrls);
-            model.addAttribute("baseUrl", properties.baseUrl());
+            addShortUrlsDataToModel(model, 1);
             // re-render the same page
             return "dynamicThyme";
         }
@@ -116,5 +109,13 @@ public class HomeController {
     public String layout()
     {
         return "layout.html";
+    }
+
+    private void addShortUrlsDataToModel(Model model, int pageNo)
+    {
+        PagedResult<ShortUrlDto> shortUrls = shortUrlService.findAllPublicShortUrls(pageNo, properties.pageSize());
+        model.addAttribute("title", "URL Shortener from Controller");
+        model.addAttribute("shortUrls", shortUrls);
+        model.addAttribute("baseUrl", properties.baseUrl());
     }
 }
