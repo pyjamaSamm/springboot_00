@@ -9,6 +9,7 @@ import com.gulafsha.url_shortener.domain.models.ShortUrlDto;
 import com.gulafsha.url_shortener.domain.services.ShortUrlService;
 import com.gulafsha.url_shortener.web.dtos.CreateShortUrlForm;
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -38,9 +39,11 @@ public class HomeController {
     }
 
     // for request parameter, in the browser type: "http://localhost:8080/dynamicRender?page=2"
+    // pageable obj will directly extract when query is like: GET/?page=0&size=10&sort=createdAt
     @GetMapping("dynamicRender")
     public String renderPageDynamically(
-            @RequestParam(defaultValue = "1")Integer page,
+            @RequestParam(defaultValue = "1") Integer page,
+            //Pageable pageable,
             Model model){
         User currentUser = securityUtils.getCurrentUser();
         String currentUsername = "";
