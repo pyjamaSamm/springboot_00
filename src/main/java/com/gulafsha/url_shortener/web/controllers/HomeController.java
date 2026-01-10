@@ -9,7 +9,6 @@ import com.gulafsha.url_shortener.domain.models.ShortUrlDto;
 import com.gulafsha.url_shortener.domain.services.ShortUrlService;
 import com.gulafsha.url_shortener.web.dtos.CreateShortUrlForm;
 import jakarta.validation.Valid;
-import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -55,6 +54,7 @@ public class HomeController {
         List<ShortUrlDto> privateShortUrls = shortUrlService.findAllPrivateShortUrlsForUser(currentUser);
         model.addAttribute("username", currentUsername);
         model.addAttribute("privateShortUrls", privateShortUrls);
+        model.addAttribute("paginationUrls", "/dynamicRender");
         model.addAttribute("createShortUrlForm", new CreateShortUrlForm("", false,null));
         addShortUrlsDataToModel(model, page);
         return "dynamicThyme";
@@ -67,6 +67,7 @@ public class HomeController {
                                  BindingResult bindingResult, RedirectAttributes redirectAttributes,
                                  Model model)
     {
+        model.addAttribute("paginationUrl", "/short-urls");
         if(bindingResult.hasErrors())
         {
             // page no hard coded as 1 here so that if there is any error, it shows from first page
