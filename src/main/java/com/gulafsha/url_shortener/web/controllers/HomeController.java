@@ -84,7 +84,7 @@ public class HomeController {
             redirectAttributes.addFlashAttribute("successMessage", "Short URL created successfully: " +
                     properties.baseUrl() + shortUrlDto.shortKey());
         } catch (Exception e) {
-            redirectAttributes.addFlashAttribute("errorMessage", "Failed to create Short URL");
+            redirectAttributes.addFlashAttribute("errorMessage", "Failed to create Short URL. "+e.getMessage());
         }
         return "redirect:/dynamicRender";
     }
