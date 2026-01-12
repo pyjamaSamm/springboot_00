@@ -28,6 +28,14 @@ public class User {
     @Column(nullable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
 
+    public LocalDateTime getCreatedAt(){
+        return this.createdAt;
+    }
+
+    public void setCreatedAt(LocalDateTime createdAt){
+        this.createdAt = createdAt;
+    }
+
     public Long getId()
     {
         return id;
@@ -41,6 +49,10 @@ public class User {
     public String getName()
     {
         return name;
+    }
+
+    public void setName(String name){
+        this.name = name;
     }
 
     public String getEmail(){
