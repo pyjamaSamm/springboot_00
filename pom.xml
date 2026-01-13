@@ -130,6 +130,13 @@
 			<plugin>
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-maven-plugin</artifactId>
+
+<!--				with this, simple run: /mvnw spring-boot:build-image-->
+				<configuration>
+					<image>
+						<name>pyjamasamm/docker_${project.artifactId}</name>
+					</image>
+				</configuration>
 			</plugin>
 			<plugin>
 				<groupId>org.flywaydb</groupId>

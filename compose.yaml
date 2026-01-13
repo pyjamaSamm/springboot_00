@@ -1,9 +1,30 @@
 services:
+  #service 1
   postgres:
     image: 'postgres:17'
     environment:
-      - 'POSTGRES_DB=<db_name>'
-      - 'POSTGRES_PASSWORD=<password>'
-      - 'POSTGRES_USER=<username>'
+      - 'POSTGRES_DB=postgres'
+      - 'POSTGRES_PASSWORD=postgres'
+      - 'POSTGRES_USER=postgres'
     ports:
       - '5432:5432'
+
+
+  #service 2
+  url-shortener:
+    image: pyjamasamm/docker_url-shortener
+    container_name: docker-url-shortener
+    environment:
+      #capitalise and underscore indicates its an env variable which will be prioritized over values set in application.properties
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/postgres
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: postgres
+    ports:
+      - "8080:8080"
+    restart: unless-stopped
+    depends_on:
+      - postgres
+
+
+
+# run : docker compose up -d
