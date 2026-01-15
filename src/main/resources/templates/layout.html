@@ -70,6 +70,15 @@
         </div>
     </div>
 
-<script th:src="@{/webjars/bootstrap/5.3.8/js/bootstrap.bundle.js}"></script>
+    <script th:src="@{/webjars/bootstrap/5.3.8/js/bootstrap.bundle.js}"></script>
+    <script>
+        document.addEventListener("change", function (e) {
+            if (e.target && e.target.id === "selectAllForDelete") {
+                const checked = e.target.checked;
+                document.querySelectorAll(".delete-row-checkbox")
+                    .forEach(cb => cb.checked = checked);
+            }
+        });
+    </script>
 </body>
 </html>

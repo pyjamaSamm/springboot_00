@@ -92,6 +92,11 @@ public class HomeController {
         return "redirect:/dynamicRender";
     }
 
+    @PostMapping("/delete-urls")
+    public String deleteUrls(){
+        return "redirect:/dynamicRender";
+    }
+
     @GetMapping("/s/{shortKey}")
     String redirectToOriginalUrl(@PathVariable String shortKey)
     {
