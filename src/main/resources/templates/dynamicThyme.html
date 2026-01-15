@@ -94,7 +94,7 @@
                 No public URLs of your own yet.
             </div>
             <div th:unless="${userPublicShortUrls.isEmpty()}" class="table-responsive">
-                <form >
+                <form th:action="@{/delete-urls}" method="post">
                     <table class="table-striped table table-hover">
                         <thead>
                         <tr>
@@ -124,7 +124,8 @@
                         </tr>
                         </tbody>
                     </table>
-                    <button class="btn btn-danger">Delete Selected</button>
+                    <button class="btn btn-danger" id="deleteBtn"
+                            onclick="return confirm('Delete selected URLs?')">Delete Selected</button>
                 </form>
             </div>
         </div>

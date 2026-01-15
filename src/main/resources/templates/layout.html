@@ -72,13 +72,25 @@
 
     <script th:src="@{/webjars/bootstrap/5.3.8/js/bootstrap.bundle.js}"></script>
     <script>
+        const deleteBtn = document.getElementById("deleteBtn");
+        const checkboxes = document.querySelectorAll(".delete-row-checkbox");
+
+        function updateDeleteButton() {
+            const anyChecked = Array.from(checkboxes).some(cb => cb.checked);
+            deleteBtn.disabled = !anyChecked;
+        }
+
         document.addEventListener("change", function (e) {
             if (e.target && e.target.id === "selectAllForDelete") {
                 const checked = e.target.checked;
                 document.querySelectorAll(".delete-row-checkbox")
                     .forEach(cb => cb.checked = checked);
             }
+            updateDeleteButton();
         });
+
+<!--        for initial load-->
+        updateDeleteButton();
     </script>
 </body>
 </html>
