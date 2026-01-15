@@ -5,6 +5,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 
 import java.util.Collection;
@@ -34,4 +35,12 @@ public interface ShortUrlRepository extends JpaRepository<ShortUrl, Long> {
 
     @EntityGraph(attributePaths = {"createdBy"})
     List<ShortUrl> findByCreatedByIdAndIsPrivateFalse(Long id);
+
+    @Modifying
+    @Query("""
+        DELETE FROM ShortUrl s
+        WHERE s.id IN :urlIds
+          AND s.createdBy.email = :email
+    """)
+    int deleteByIdsAndUser(List<Long> urlIds, String email);
 }

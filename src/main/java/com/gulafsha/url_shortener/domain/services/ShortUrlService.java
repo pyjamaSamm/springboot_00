@@ -140,4 +140,14 @@ public class ShortUrlService {
                     .stream().map(entityMapper::toShortUrlDto).toList();
 
     }
+
+    public void deleteUserUrls(List<Long> urlIds, String email) {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("User not found."));
+        int deletedCount = shortUrlRepository.deleteByIdsAndUser(urlIds, email);
+
+        if(deletedCount == 0){
+            throw new RuntimeException("No URLs were deleted.");
+        }
+    }
 }

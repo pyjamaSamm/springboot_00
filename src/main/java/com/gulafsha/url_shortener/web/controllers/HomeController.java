@@ -9,6 +9,7 @@ import com.gulafsha.url_shortener.domain.models.ShortUrlDto;
 import com.gulafsha.url_shortener.domain.services.ShortUrlService;
 import com.gulafsha.url_shortener.web.dtos.CreateShortUrlForm;
 import jakarta.validation.Valid;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -93,7 +94,24 @@ public class HomeController {
     }
 
     @PostMapping("/delete-urls")
-    public String deleteUrls(){
+    public String deleteUrls(
+            @RequestParam(value = "urlIds", required = false) List<Long> urlIds,
+            Authentication authentication, RedirectAttributes redirectAttributes){
+
+        if (urlIds == null || urlIds.isEmpty()) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Please select at least one URL to delete.");
+            return "redirect:/dynamicRender";
+        }
+
+        try {
+            String email = authentication.getName();
+            shortUrlService.deleteUserUrls(urlIds, email);
+
+            redirectAttributes.addFlashAttribute("successMessage", "Selected URLs deleted.");
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Failed to delete URL(s). Check error" + e.getMessage());
+        }
+
         return "redirect:/dynamicRender";
     }
 
