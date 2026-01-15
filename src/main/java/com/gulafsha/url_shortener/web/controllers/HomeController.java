@@ -52,8 +52,11 @@ public class HomeController {
         }
 
         List<ShortUrlDto> privateShortUrls = shortUrlService.findAllPrivateShortUrlsForUser(currentUser);
+        List<ShortUrlDto> userPublicShortUrls = shortUrlService.findAllPublicShortUrlsForUser(currentUser);
+
         model.addAttribute("username", currentUsername);
         model.addAttribute("privateShortUrls", privateShortUrls);
+        model.addAttribute("userPublicShortUrls", userPublicShortUrls);
         model.addAttribute("paginationUrls", "/dynamicRender");
         model.addAttribute("createShortUrlForm", new CreateShortUrlForm("", false,null));
         addShortUrlsDataToModel(model, page);

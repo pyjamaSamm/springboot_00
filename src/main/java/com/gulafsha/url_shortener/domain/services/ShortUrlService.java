@@ -131,4 +131,13 @@ public class ShortUrlService {
         return shortUrlRepository.findByCreatedByIdAndIsPrivateTrue(currentUser.getId())
                 .stream().map(entityMapper::toShortUrlDto).toList();
     }
+
+    public List<ShortUrlDto> findAllPublicShortUrlsForUser(User currentUser) {
+        if (currentUser == null){
+            return new ArrayList<>();
+        }
+        return shortUrlRepository.findByCreatedByIdAndIsPrivateFalse(currentUser.getId())
+                    .stream().map(entityMapper::toShortUrlDto).toList();
+
+    }
 }

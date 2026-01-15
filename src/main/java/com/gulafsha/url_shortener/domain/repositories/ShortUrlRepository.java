@@ -31,4 +31,7 @@ public interface ShortUrlRepository extends JpaRepository<ShortUrl, Long> {
 
     @EntityGraph(attributePaths = {"createdBy"})
     List<ShortUrl> findByCreatedByIdAndIsPrivateTrue(Long id);
+
+    @EntityGraph(attributePaths = {"createdBy"})
+    List<ShortUrl> findByCreatedByIdAndIsPrivateFalse(Long id);
 }
